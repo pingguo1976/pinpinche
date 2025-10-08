@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>菏泽技师学院周末拼车</title>
+    <script src="https://res.wx.qq.com/open/js/cloudbase/1.3.0/cloud.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, 
+                         'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 
+                         SimSun, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 100%;
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+        
+        /* 头部样式 */
+        .header {
+            background: linear-gradient(135deg, #1a6dfc, #0d4cd3);
+            color: white;
+            padding: 15px;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo-icon {
+            margin-right: 8px;
+            font-size: 24px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        /* 标签页样式 */
+        .tab-bar {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 14px;
+            color: #666;
+            position: relative;
+        }
+        
+        .tab.active {
+            color: #1a6dfc;
+            font-weight: bold;
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            right: 20%;
+            height: 3px;
+            background: #1a6dfc;
+            border-radius: 3px;
+        }
+        
+        /* 内容区域 */
+        .content {
+            padding: 15px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: #1a6dfc;
+            border-radius: 2px;
+            margin-right: 8px;
+        }
+        
+        /* 路线信息 */
+        .route-info {
+            background: linear-gradient(135deg, #e8f4ff, #f0f7ff);
+            border-left: 4px solid #1a6dfc;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        /* 快速操作 */
+        .quick-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .action-item {
+            flex: 1;
+            text-align: center;
+            padding: 15px 5px;
+            background: white;
+            border-radius: 10px;
+            margin: 0 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        
+        .action-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .action-text {
+            font-size: 12px;
+            color: #333;
+        }
+        
+        /* 拼车卡片 */
+        .ride-card {
+            border: 1px solid #f0f0f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+        }
+        
+        .ride-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .route {
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .time {
+            color: #999;
+            font-size: 13px;
+        }
+        
+        .ride-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .driver-avatar {
+            width: 40px;
+            height: 40px;
+            background: #1a6dfc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .driver-details {
+            flex: 1;
+        }
+        
+        .driver-name {
+            font-weight: bold;
+            font-size: 15px;
+        }
+        
+        .seats {
+            background: #ff4757;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+        
+        .price {
+            color: #ff4757;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .notes {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .contact-btn {
+            background: #00b894;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 15px;
+            font-size: 14px;
+            width: 100%;
+        }
+        
+        /* 车辆信息 */
+        .vehicle-card {
+            border: 1px solid #f0f0f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+        }
+        
+        .vehicle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .vehicle-type {
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .vehicle-seats {
+            background: #1a6dfc;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+        
+        .vehicle-desc {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .vehicle-contact {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .contact-info {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .copy-btn {
+            background: #f1f2f6;
+            color: #333;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        /* 发布表单 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+        
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .submit-btn {
+            background: #1a6dfc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .empty-text {
+            font-size: 14px;
+        }
+        
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            border-top: 1px solid #f0f0f0;
+            padding: 8px 0;
+            z-index: 100;
+        }
+        
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .nav-item.active {
+            color: #1a6dfc;
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        /* 消息提示 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .content {
+            padding-bottom: 70px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🚗</span>
+                    <span>学院拼车</span>
+                </div>
+                <div class="user-info">
+                    <div class="avatar">我</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 标签页 -->
+        <div class="tab-bar">
+            <div class="tab active" data-tab="home">首页</div>
+            <div class="tab" data-tab="publish">发布</div>
+            <div class="tab" data-tab="rides">拼车</div>
+            <div class="tab" data-tab="vehicles">车辆</div>
+        </div>
+        
+        <!-- 内容区域 -->
+        <div class="content">
+            <!-- 首页 -->
+            <div id="home" class="tab-content active">
+                <div class="route-info">
+                    <strong>📌 服务路线：</strong>菏泽技师学院 ↔ 牡丹区 ↔ 曹县 ↔ 郓城 ↔ 成武 ↔ 鄄城 ↔ 东明 ↔ 定陶 ↔ 单县 ↔ 巨野
+                </div>
+                
+                <div class="quick-actions">
+                    <div class="action-item" data-action="publish">
+                        <div class="action-icon">🚀</div>
+                        <div class="action-text">发布行程</div>
+                    </div>
+                    <div class="action-item" data-action="find">
+                        <div class="action-icon">🔍</div>
+                        <div class="action-text">查找拼车</div>
+                    </div>
+                    <div class="action-item" data-action="vehicles">
+                        <div class="action-icon">🚘</div>
+                        <div class="action-text">车辆资源</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="section-title">最新拼车信息</div>
+                    <div id="recent-rides">
+                        <!-- 动态加载拼车信息 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 发布页面 -->
+            <div id="publish" class="tab-content">
+                <div class="card">
+                    <div class="section-title">发布拼车信息</div>
+                    <form id="publish-form">
+                        <div class="form-group">
+                            <label class="form-label">行程方向</label>
+                            <select class="form-select" id="direction" required>
+                                <option value="">请选择行程方向</option>
+                                <option value="home">周末离校 → 回家（学院到各县区）</option>
+                                <option value="school">周末返校 → 学院（各县区到学院）</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">目的地县区</label>
+                            <select class="form-select" id="county" required>
+                                <option value="">请选择目的地</option>
+                                <option value="mudan">牡丹区</option>
+                                <option value="cao">曹县</option>
+                                <option value="yun">郓城</option>
+                                <option value="cheng">成武</option>
+                                <option value="juan">鄄城</option>
+                                <option value="dong">东明</option>
+                                <option value="ding">定陶</option>
+                                <option value="shan">单县</option>
+                                <option value="ju">巨野</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">具体乡镇/街道</label>
+                            <input type="text" class="form-input" id="town" placeholder="例如：曹县青岗集镇、牡丹区吴店镇等" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">出发时间</label>
+                            <input type="datetime-local" class="form-input" id="datetime" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">可用座位数</label>
+                            <select class="form-select" id="seats" required>
+                                <option value="1">1个座位</option>
+                                <option value="2">2个座位</option>
+                                <option value="3">3个座位</option>
+                                <option value="4">4个座位</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">人均费用（元）</label>
+                            <input type="number" class="form-input" id="price" placeholder="请输入人均拼车费用" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">联系方式</label>
+                            <input type="text" class="form-input" id="contact" placeholder="请输入手机号或微信" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">补充说明</label>
+                            <textarea class="form-textarea" id="notes" placeholder="车辆信息、特殊要求等"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn">发布拼车信息</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- 拼车页面 -->
+            <div id="rides" class="tab-content">
+                <div class="card">
+                    <div class="section-title">所有拼车信息</div>
+                    <div id="all-rides">
+                        <!-- 动态加载所有拼车信息 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 车辆页面 -->
+            <div id="vehicles" class="tab-content">
+                <div class="card">
+                    <div class="section-title">可用车辆资源</div>
+                    <div id="vehicles-list">
+                        <!-- 动态加载车辆信息 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部导航 -->
+        <div class="bottom-nav">
+            <div class="nav-item active" data-tab="home">
+                <div class="nav-icon">🏠</div>
+                <div>首页</div>
+            </div>
+            <div class="nav-item" data-tab="publish">
+                <div class="nav-icon">✏️</div>
+                <div>发布</div>
+            </div>
+            <div class="nav-item" data-tab="rides">
+                <div class="nav-icon">🚗</div>
+                <div>拼车</div>
+            </div>
+            <div class="nav-item" data-tab="vehicles">
+                <div class="nav-icon">🚘</div>
+                <div>车辆</div>
+            </div>
+        </div>
+        
+        <!-- 消息提示 -->
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+        // 示例数据
+        const sampleRides = [
+            {
+                id: 1,
+                direction: 'home',
+                county: '曹县',
+                town: '青岗集镇',
+                datetime: '2024-01-20 16:30',
+                seats: 3,
+                price: 25,
+                contact: '138****5678',
+                notes: '白色SUV，可放行李',
+                driver: '张同学'
+            },
+            {
+                id: 2,
+                direction: 'school',
+                county: '牡丹区',
+                town: '吴店镇',
+                datetime: '2024-01-21 14:00',
+                seats: 2,
+                price: 15,
+                contact: '139****1234',
+                notes: '周日返校，途经学院路',
+                driver: '李同学'
+            },
+            {
+                id: 3,
+                direction: 'home',
+                county: '单县',
+                town: '浮岗镇',
+                datetime: '2024-01-20 17:00',
+                seats: 4,
+                price: 35,
+                contact: '137****8765',
+                notes: '新车，空间宽敞',
+                driver: '王同学'
+            }
+        ];
+
+        const vehicles = [
+            {
+                id: 1,
+                type: "正规网约车",
+                seats: 4,
+                description: "双证齐全，正规合规",
+                contact: "13353819642"
+            },
+            {
+                id: 2,
+                type: "五座商务快车",
+                seats: 4,
+                description: "新车老师傅，安全第一，诚信约车",
+                contact: "18212268255"
+            },
+            {
+                id: 3,
+                type: "私家顺风车",
+                seats: 3,
+                description: "顺路可接送，灵活方便",
+                contact: "13632584965"
+            },
+            {
+                id: 4,
+                type: "丰田考斯特",
+                seats: 16,
+                description: "适合团体出行，旅游、商务、团建定制",
+                contact: "13730861775"
+            },
+            {
+                id: 5,
+                type: "奔驰商务车",
+                seats: 7,
+                description: "舒适度高，适合商务出行",
+                contact: "13730861775"
+            },
+            {
+                id: 6,
+                type: "别克GL8",
+                seats: 7,
+                description: "空间宽敞，乘坐舒适",
+                contact: "13730861775"
+            },
+            {
+                id: 7,
+                type: "大巴车",
+                seats: 45,
+                description: "适合班级、社团大型活动",
+                contact: "13730861775"
+            }
+        ];
+
+        // DOM元素
+        const tabContents = document.querySelectorAll('.tab-content');
+        const tabs = document.querySelectorAll('.tab, .nav-item');
+        const recentRidesContainer = document.getElementById('recent-rides');
+        const allRidesContainer = document.getElementById('all-rides');
+        const vehiclesContainer = document.getElementById('vehicles-list');
+        const publishForm = document.getElementById('publish-form');
+        const toast = document.getElementById('toast');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+
+        function initApp() {
+            // 设置默认时间
+            setDefaultDateTime();
+            
+            // 加载数据
+            loadRecentRides();
+            loadAllRides();
+            loadVehicles();
+            
+            // 设置事件监听器
+            setupEventListeners();
+        }
+
+        function setDefaultDateTime() {
+            const now = new Date();
+            const daysUntilFriday = (5 - now.getDay() + 7) % 7;
+            const nextFriday = new Date(now);
+            nextFriday.setDate(now.getDate() + (daysUntilFriday === 0 ? 7 : daysUntilFriday));
+            nextFriday.setHours(16, 30, 0, 0);
+            
+            document.getElementById('datetime').value = nextFriday.toISOString().slice(0, 16);
+        }
+
+        function loadRecentRides() {
+            recentRidesContainer.innerHTML = '';
+            
+            if (sampleRides.length === 0) {
+                recentRidesContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🚗</div>
+                        <div class="empty-text">暂无拼车信息</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            sampleRides.slice(0, 3).forEach(ride => {
+                const rideCard = createRideCard(ride);
+                recentRidesContainer.appendChild(rideCard);
+            });
+        }
+
+        function loadAllRides() {
+            allRidesContainer.innerHTML = '';
+            
+            if (sampleRides.length === 0) {
+                allRidesContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🚗</div>
+                        <div class="empty-text">暂无拼车信息</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            sampleRides.forEach(ride => {
+                const rideCard = createRideCard(ride);
+                allRidesContainer.appendChild(rideCard);
+            });
+        }
+
+        function loadVehicles() {
+            vehiclesContainer.innerHTML = '';
+            
+            vehicles.forEach(vehicle => {
+                const vehicleCard = document.createElement('div');
+                vehicleCard.className = 'vehicle-card';
+                
+                vehicleCard.innerHTML = `
+                    <div class="vehicle-header">
+                        <div class="vehicle-type">${vehicle.type}</div>
+                        <div class="vehicle-seats">${vehicle.seats}座</div>
+                    </div>
+                    <div class="vehicle-desc">${vehicle.description}</div>
+                    <div class="vehicle-contact">
+                        <div class="contact-info">📞 ${vehicle.contact}</div>
+                        <button class="copy-btn" data-contact="${vehicle.contact}">复制</button>
+                    </div>
+                `;
+                
+                vehiclesContainer.appendChild(vehicleCard);
+            });
+            
+            // 添加复制按钮事件
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const contact = this.getAttribute('data-contact');
+                    copyToClipboard(contact);
+                    showToast('联系方式已复制');
+                });
+            });
+        }
+
+        function createRideCard(ride) {
+            const rideCard = document.createElement('div');
+            rideCard.className = 'ride-card';
+            
+            const directionIcon = ride.direction === 'home' ? '🏠 回家' : '🏫 返校';
+            const directionText = ride.direction === 'home' ? 
+                `菏泽技师学院 → ${ride.county}${ride.town}` : 
+                `${ride.county}${ride.town} → 菏泽技师学院`;
+
+            rideCard.innerHTML = `
+                <div class="ride-header">
+                    <div class="route">${directionIcon} ${directionText}</div>
+                    <div class="time">${ride.datetime}</div>
+                </div>
+                <div class="ride-info">
+                    <div class="driver-avatar">${ride.driver.charAt(0)}</div>
+                    <div class="driver-details">
+                        <div class="driver-name">${ride.driver}</div>
+                        <div class="seats">剩余 ${ride.seats} 座</div>
+                    </div>
+                    <div class="price">¥${ride.price}</div>
+                </div>
+                <div class="notes">${ride.notes}</div>
+                <button class="contact-btn" data-contact="${ride.contact}">联系车主</button>
+            `;
+            
+            // 添加联系按钮事件
+            const contactBtn = rideCard.querySelector('.contact-btn');
+            contactBtn.addEventListener('click', function() {
+                const contact = this.getAttribute('data-contact');
+                contactDriver(contact);
+            });
+            
+            return rideCard;
+        }
+
+        function setupEventListeners() {
+            // 标签切换
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    switchTab(tabName);
+                });
+            });
+            
+            // 快速操作
+            document.querySelectorAll('.action-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const action = this.getAttribute('data-action');
+                    switchTab(action);
+                });
+            });
+            
+            // 发布表单提交
+            publishForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                publishRide();
+            });
+        }
+
+        function switchTab(tabName) {
+            // 隐藏所有内容
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // 移除所有标签的active类
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 显示选中的内容
+            document.getElementById(tabName).classList.add('active');
+            
+            // 设置选中的标签为active
+            tabs.forEach(tab => {
+                if (tab.getAttribute('data-tab') === tabName) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // 如果是拼车标签，刷新拼车信息
+            if (tabName === 'rides') {
+                loadAllRides();
+            }
+        }
+
+        function publishRide() {
+            const direction = document.getElementById('direction').value;
+            const county = document.getElementById('county').options[document.getElementById('county').selectedIndex].text;
+            const town = document.getElementById('town').value;
+            const datetime = document.getElementById('datetime').value;
+            const seats = document.getElementById('seats').value;
+            const price = document.getElementById('price').value;
+            const contact = document.getElementById('contact').value;
+            const notes = document.getElementById('notes').value;
+
+            // 简单验证
+            if (!direction || !county || !town || !datetime || !seats || !price || !contact) {
+                showToast('请填写完整信息');
+                return;
+            }
+
+            // 在实际应用中，这里应该将数据保存到数据库
+            // 这里我们只是模拟发布成功
+            
+            showToast('发布成功！');
+            
+            // 清空表单
+            publishForm.reset();
+            setDefaultDateTime();
+            
+            // 切换到首页
+            setTimeout(() => {
+                switchTab('home');
+                // 刷新拼车信息
+                loadRecentRides();
+            }, 1500);
+        }
+
+        function contactDriver(contact) {
+            // 在实际应用中，这里可能会直接拨打电话或打开聊天窗口
+            // 这里我们只是显示联系方式并复制到剪贴板
+            copyToClipboard(contact);
+            showToast(`联系方式 ${contact} 已复制`);
+        }
+
+        function copyToClipboard(text) {
+            // 创建临时输入元素
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
